@@ -49,7 +49,7 @@ class DemMakeQGISHeadless:
          "status_url": "https://overpass.private.coffee/api/status"},
     ]
 
-    def __init__(self, center_longitude, center_latitude, north_south_length_km, east_west_length_km, project_path):
+    def __init__(self, center_longitude, center_latitude, north_south_length_km, east_west_length_km, project_path,map_title=None):
         if north_south_length_km > 30:
             raise ValueError("南北边长不能大于30km")
         if east_west_length_km > 30:
@@ -63,6 +63,7 @@ class DemMakeQGISHeadless:
         self.north_south_length_km = north_south_length_km
         self.east_west_length_km = east_west_length_km
         self.project_path = project_path
+        self.map_title = map_title
 
         self.OUTPUT = os.path.join(self.project_path, "output")
         self.RESOURCES_PATH = os.path.join(self.project_path, "resources")
@@ -178,7 +179,8 @@ class DemMakeQGISHeadless:
         self.DPI = 300
         # 打印地图最大边长
         self.SYS_PARAMS_LONGEST_SIDE = "Longest_side"
-        self.LONGEST_SIDE = 1000.0
+        #self.LONGEST_SIDE = 1000.0
+        self.LONGEST_SIDE = 420.0
         
         self.SYS_PARAMS_BLANK_PCT = "Blank_pct"
         self.BLANK_PCT = 0.15
@@ -252,6 +254,7 @@ class DemMakeQGISHeadless:
         QgsExpressionContextUtils.setProjectVariable(self.project, self.SYS_PARAMS_LONGEST_SIDE, self.LONGEST_SIDE)
         QgsExpressionContextUtils.setProjectVariable(self.project, self.SYS_PARAMS_PROJECT_SCALE_PARM, self.PROJECT_SCALE_PARM)
         QgsExpressionContextUtils.setProjectVariable(self.project, self.SYS_PARAMS_ICON_CLR, self.ICON_CLR)
+        QgsExpressionContextUtils.setProjectVariable(self.project, self.SYS_PARAMS_MAP_TITLE, self.map_title)
         
     # 定义私有方法，将./resources目录下的所有文件拷贝到项目目录下
     def _copy_resources(self):
@@ -3311,7 +3314,8 @@ class DemMakeQGISMap:
                 center_latitude=center_lat,
                 north_south_length_km=north_south_length,
                 east_west_length_km=east_west_length,
-                project_path=project_dir
+                project_path=project_dir,
+                map_title = map_title
             )
 
             template_key = {
@@ -3607,7 +3611,7 @@ if __name__ == "__main__":
         )
     '''
 
-    r''''''
+    r'''
     DemMakeQGISMap.gpx_to_map(project_dir=r"C:\Users\Administrator\Desktop\QGIS\地图制作\DemoMakeQGISMapAuto2026110601",
        gpx_file_path=r"C:\Users\Administrator\Desktop\地图制作\00 地图制作\20261107训练.gpx",
         map_title="20261107训练",
@@ -3623,4 +3627,17 @@ if __name__ == "__main__":
             {"lon": 113.874883, "lat": 23.767075, "name": "古田村", "type": "营地"},
         ]
         )
+    
+'''
+    DemMakeQGISMap.gpx_to_map(project_dir=r"C:\Users\Administrator\Desktop\QGIS\地图制作\三水线",
+       gpx_file_path=r"D:\笔记\广州蓝天笔记\04 会员培训\20261128三水线\三水线.gpx",
+        map_title="三水线",
+        map_maker="1121-奀奀的排骨",
+        grid_interval_seconds=20,
+        contour_interval=10,
+        )
+
+
+
+
     
