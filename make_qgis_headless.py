@@ -3636,8 +3636,3 @@ if __name__ == "__main__":
         grid_interval_seconds=20,
         contour_interval=10,
         )
-
-
-
-
-    
