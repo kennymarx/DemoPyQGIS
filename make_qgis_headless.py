@@ -179,9 +179,13 @@ class DemMakeQGISHeadless:
         self.DPI = 300
         # 打印地图最大边长
         self.SYS_PARAMS_LONGEST_SIDE = "Longest_side"
-        #self.LONGEST_SIDE = 1000.0
-        self.LONGEST_SIDE = 420.0
+        self.LONGEST_SIDE = 1000.0
+        #self.LONGEST_SIDE = 420.0
         
+        # 打印地图最短边长
+        self.SYS_PARAMS_SHORTEST_SIDE = "Shortest_side"
+        self.SHORTEST_SIDE = None
+
         self.SYS_PARAMS_BLANK_PCT = "Blank_pct"
         self.BLANK_PCT = 0.15
         
@@ -252,6 +256,7 @@ class DemMakeQGISHeadless:
         QgsExpressionContextUtils.setProjectVariable(self.project, self.SYS_PARAMS_BLANK_PCT, self.BLANK_PCT)
         QgsExpressionContextUtils.setProjectVariable(self.project, self.SYS_PARAMS_BORDER, self.BORDER)
         QgsExpressionContextUtils.setProjectVariable(self.project, self.SYS_PARAMS_LONGEST_SIDE, self.LONGEST_SIDE)
+        QgsExpressionContextUtils.setProjectVariable(self.project, self.SYS_PARAMS_SHORTEST_SIDE, self.SHORTEST_SIDE)
         QgsExpressionContextUtils.setProjectVariable(self.project, self.SYS_PARAMS_PROJECT_SCALE_PARM, self.PROJECT_SCALE_PARM)
         QgsExpressionContextUtils.setProjectVariable(self.project, self.SYS_PARAMS_ICON_CLR, self.ICON_CLR)
         QgsExpressionContextUtils.setProjectVariable(self.project, self.SYS_PARAMS_MAP_TITLE, self.map_title)
@@ -2557,6 +2562,7 @@ class DemMakeQGISHeadless:
         blank_pct=None,
         border=None,
         longest_side=None,
+        shortest_side=None,
         project_scale_parm=None,
         icon_clr=None,
         grid_interval_seconds=None,
@@ -2573,6 +2579,7 @@ class DemMakeQGISHeadless:
         blank_pct (float): 空白比例。
         border (float): 边框宽度。
         longest_side (float): 最长边长度。
+        shortest_side (float): 最短边长度；None表示不设置。
         project_scale_parm (float): 项目比例参数。
         grid_interval_seconds (float): 经纬网格间距，单位角秒；60角秒=1角分，3600角秒=1度。None时使用模板公式。
         contour_interval (float): 等高线间距，单位米。
@@ -2589,6 +2596,8 @@ class DemMakeQGISHeadless:
             border = self.BORDER
         if longest_side is None:
             longest_side = self.LONGEST_SIDE
+        if shortest_side is None:
+            shortest_side = self.SHORTEST_SIDE
         if project_scale_parm is None:
             project_scale_parm = self.PROJECT_SCALE_PARM
         if icon_clr is None:
@@ -2643,6 +2652,7 @@ class DemMakeQGISHeadless:
         QgsExpressionContextUtils.setProjectVariable(project_print, self.SYS_PARAMS_BG_SATELLITE, bg_satellite)
         QgsExpressionContextUtils.setProjectVariable(project_print, self.SYS_PARAMS_BORDER, border)
         QgsExpressionContextUtils.setProjectVariable(project_print, self.SYS_PARAMS_LONGEST_SIDE, longest_side)
+        QgsExpressionContextUtils.setProjectVariable(project_print, self.SYS_PARAMS_SHORTEST_SIDE, shortest_side)
         QgsExpressionContextUtils.setProjectVariable(project_print, self.SYS_PARAMS_PROJECT_SCALE_PARM, project_scale_parm)
         QgsExpressionContextUtils.setProjectVariable(project_print, self.SYS_PARAMS_BLANK_PCT, blank_pct)
         QgsExpressionContextUtils.setProjectVariable(project_print, self.SYS_PARAMS_MAP_TITLE, map_title)
@@ -2742,6 +2752,7 @@ class DemMakeQGISHeadless:
         QgsExpressionContextUtils.setLayoutVariable(layout, self.SYS_PARAMS_BG_SATELLITE, bg_satellite)
         QgsExpressionContextUtils.setLayoutVariable(layout, self.SYS_PARAMS_BORDER, border)
         QgsExpressionContextUtils.setLayoutVariable(layout, self.SYS_PARAMS_LONGEST_SIDE, longest_side)
+        QgsExpressionContextUtils.setLayoutVariable(layout, self.SYS_PARAMS_SHORTEST_SIDE, shortest_side)
         QgsExpressionContextUtils.setLayoutVariable(layout, self.SYS_PARAMS_PROJECT_SCALE_PARM, project_scale_parm)
         QgsExpressionContextUtils.setLayoutVariable(layout, self.SYS_PARAMS_BLANK_PCT, blank_pct)
         QgsExpressionContextUtils.setLayoutVariable(layout, self.SYS_PARAMS_MAP_TITLE, map_title)
@@ -3282,7 +3293,7 @@ class DemMakeQGISMap:
                      project_dir, gpx_file_path=None, map_title="广州蓝天训练用途",
                      map_maker="1121-奀奀的排骨", contour_interval=None,
                      print_template="horizontal", grid_interval_seconds=None,
-                     marker_list=None):
+                     marker_list=None, longest_side=1000.0, shortest_side=None):
         """
         执行完整的地图制作工作流
 
@@ -3292,6 +3303,8 @@ class DemMakeQGISMap:
             north_south_length (float): 南北边长（公里）
             east_west_length (float): 东西边长（公里）
             project_dir (str): 项目目录路径
+            longest_side (float): 打印最长边长度，默认1000毫米
+            shortest_side (float | None): 打印最短边长度，默认不设置
             contour_interval (float): 等高线间距，默认使用实例配置值
             print_template (str): 模板选择，支持 horizontal/vertical/new 或 横向/纵向/新模板
             grid_interval_seconds (float): 经纬网格间距，单位角秒；默认使用模板公式
@@ -3317,6 +3330,8 @@ class DemMakeQGISMap:
                 project_path=project_dir,
                 map_title = map_title
             )
+            maker.LONGEST_SIDE = longest_side
+            maker.SHORTEST_SIDE = shortest_side
 
             template_key = {
                 "横向": "horizontal",
@@ -3447,7 +3462,7 @@ class DemMakeQGISMap:
     def gpx_to_map(cls, gpx_file_path, project_dir,
                    map_title=None, map_maker=None, contour_interval=None,
                    print_template="horizontal", grid_interval_seconds=None,
-                   marker_list=None):
+                   marker_list=None, longest_side=1000.0, shortest_side=None):
         """
         根据GPX轨迹文件生成地图项目
 
@@ -3456,6 +3471,8 @@ class DemMakeQGISMap:
             project_dir (str): 项目目录路径
             map_title (str): 地图标题
             map_maker (str): 地图制作人
+            longest_side (float): 打印最长边长度，默认1000毫米
+            shortest_side (float | None): 打印最短边长度，默认不设置
             contour_interval (float): 等高线间距，默认使用实例配置值
             print_template (str): 打印模板方向，支持 horizontal/vertical 或 横向/纵向
             grid_interval_seconds (float): 经纬网格间距，单位角秒；默认使用模板公式
@@ -3486,7 +3503,9 @@ class DemMakeQGISMap:
                                        contour_interval=contour_interval,
                                        print_template=print_template,
                                        grid_interval_seconds=grid_interval_seconds,
-                                       marker_list=marker_list)
+                                       marker_list=marker_list,
+                                       longest_side=longest_side,
+                                       shortest_side=shortest_side)
 
             if success:
                 print(f"\n=== GPX轨迹地图生成完成 ===")
@@ -3630,9 +3649,10 @@ if __name__ == "__main__":
     
 '''
     DemMakeQGISMap.gpx_to_map(project_dir=r"C:\Users\Administrator\Desktop\QGIS\地图制作\三水线",
-       gpx_file_path=r"D:\笔记\广州蓝天笔记\04 会员培训\20261128三水线\三水线.gpx",
+       gpx_file_path=r"C:\Users\Administrator\Desktop\QGIS\地图制作\三水线\三水线.gpx",
         map_title="三水线",
         map_maker="1121-奀奀的排骨",
         grid_interval_seconds=20,
         contour_interval=10,
+        longest_side=800.0,
         )
